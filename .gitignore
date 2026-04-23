@@ -1,0 +1,16 @@
+# Backend
+smartserve-backend/node_modules
+smartserve-backend/smartserve-backend/node_modules
+smartserve-backend/smartserve-backend/.env
+
+# Frontend
+smartserve-frontend/node_modules
+smartserve-frontend/.env.local
+
+# ML
+smartserve-ml/__pycache__
+smartserve-ml/node_modules
+
+# General
+.env
+*.pyc
