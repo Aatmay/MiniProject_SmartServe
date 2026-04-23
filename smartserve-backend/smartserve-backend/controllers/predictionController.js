@@ -9,7 +9,7 @@ const generatePrediction = async (req, res) => {
     const { date, mealType, expectedAttendance } = req.body;
 
     // Call Python ML API
-    const mlResponse = await axios.post('http://localhost:8000/predict', {
+    const mlResponse = await axios.post(`${process.env.ML_API_URL || 'http://localhost:8000'}/predict`, {
       meal_type: mealType,
       expected_attendance: expectedAttendance,
       date: date,
