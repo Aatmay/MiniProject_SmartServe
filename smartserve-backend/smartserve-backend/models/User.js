@@ -27,6 +27,17 @@ const userSchema = new mongoose.Schema(
     organization: {
       type: String,
       trim: true,
+      default: '',
+    },
+    phone: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    location: {
+      type: String,
+      trim: true,
+      default: '',
     },
   },
   { timestamps: true }

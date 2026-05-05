@@ -1,11 +1,8 @@
 const Alert = require('../models/Alert');
 const FoodLog = require('../models/FoodLog');
 
-// @route   POST /api/alerts/check/:foodLogId
-// @access  Admin only
 const checkAndCreateAlert = async (req, res) => {
   try {
-    // Make sure this food log belongs to this admin
     const foodLog = await FoodLog.findOne({
       _id: req.params.foodLogId,
       createdBy: req.user._id,
@@ -51,17 +48,13 @@ const checkAndCreateAlert = async (req, res) => {
   }
 };
 
-// @route   GET /api/alerts
-// @access  Admin + NGO
 const getAllAlerts = async (req, res) => {
   try {
     let query = {};
 
     if (req.user.role === 'admin') {
-      // Admin only sees alerts created by them
       query = { createdBy: req.user._id };
     } else if (req.user.role === 'ngo') {
-      // NGO sees all pending alerts + their own claimed alerts
       query = {
         $or: [
           { status: 'pending' },
@@ -72,8 +65,8 @@ const getAllAlerts = async (req, res) => {
 
     const alerts = await Alert.find(query)
       .populate('foodLog', 'mealType date menuItems')
-      .populate('createdBy', 'name organization')
-      .populate('claimedBy', 'name organization')
+      .populate('createdBy', 'name organization phone location')
+      .populate('claimedBy', 'name organization phone location')
       .sort({ createdAt: -1 });
 
     res.status(200).json({ count: alerts.length, alerts });
@@ -82,8 +75,6 @@ const getAllAlerts = async (req, res) => {
   }
 };
 
-// @route   PATCH /api/alerts/:id/claim
-// @access  NGO only
 const claimAlert = async (req, res) => {
   try {
     const alert = await Alert.findById(req.params.id);
@@ -112,8 +103,6 @@ const claimAlert = async (req, res) => {
   }
 };
 
-// @route   GET /api/alerts/stats
-// @access  Admin only — only THIS admin's stats
 const getAlertStats = async (req, res) => {
   try {
     const total = await Alert.countDocuments({ createdBy: req.user._id });
@@ -128,10 +117,7 @@ const getAlertStats = async (req, res) => {
 
     res.status(200).json({
       stats: {
-        total,
-        pending,
-        claimed,
-        expired,
+        total, pending, claimed, expired,
         totalKgRedistributed: redistributed[0]?.totalKg || 0,
       },
     });
